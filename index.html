@@ -85,7 +85,7 @@
       padding: 10px 12px;
       margin-bottom: 12px;
     }
-    .perm-status { font-size: .88rem; font-weight: 600; color: var(--muted); }
+    .perm-status { font-size: .88rem; font-weight: 700; color: var(--muted); }
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -95,7 +95,7 @@
       .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (min-width: 1120px) {
-      .form-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     label {
       display: flex;
@@ -105,7 +105,7 @@
       font-weight: 700;
       color: var(--muted);
     }
-    input, select {
+    input {
       width: 100%;
       min-height: 44px;
       padding: 10px 12px;
@@ -176,7 +176,7 @@
     }
     table {
       width: 100%;
-      min-width: 980px;
+      min-width: 920px;
       border-collapse: collapse;
       font-size: .88rem;
     }
@@ -222,7 +222,7 @@
     <div class="header-inner">
       <div class="title-wrap">
         <h1>Kan Şekeri Takip Çizelgesi (mg/dL)</h1>
-        <small>Sabah &amp; Akşam • Açlık / Tokluk / Ara Öğün / Yatmadan Önce</small>
+        <small>İstanbul Saati (TRT / UTC+3, 24s) • Sabah &amp; Akşam Açlık / Tokluk</small>
       </div>
       <div class="clock-pill" id="trtClock">TRT (UTC+3): --.--.---- --:--:--</div>
     </div>
@@ -231,20 +231,20 @@
   <main>
     <section class="card no-print">
       <div class="perm-bar">
-        <div class="perm-status" id="permStatus">Mikrofon İzni: Kontrol edilmedi</div>
+        <div class="perm-status" id="permStatus">İzin Durumu: Kontrol edilmedi</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-perm" onclick="requestMicPermission()">Mikrofon İzni Ver</button>
-          <button type="button" class="btn-export" onclick="setNowTRT()">Şimdi (TRT 24s)</button>
+          <button type="button" class="btn-perm" onclick="grantAllPermissions()">Tam İzin Kontrolü &amp; Mikrofon İzni Ver</button>
+          <button type="button" class="btn-export" onclick="setNowTRT()">Tarih &amp; Saat Ekle (TRT 24s)</button>
         </div>
       </div>
 
       <form id="entryForm" onsubmit="addEntry(event)">
         <div class="form-grid">
-          <label>Tarih
+          <label>Tarih (GG.AA.YYYY)
             <input type="date" id="dateInput" required />
           </label>
           <label>Saat (24s TRT)
-            <input type="time" id="timeInput" required />
+            <input type="time" id="timeInput" step="1" required />
           </label>
           <label>Sabah Açlık (mg/dL)
             <input type="number" id="morningFast" min="20" max="600" inputmode="numeric" placeholder="70–99" />
@@ -252,20 +252,14 @@
           <label>Sabah Tokluk (mg/dL)
             <input type="number" id="morningPost" min="20" max="600" inputmode="numeric" placeholder="&lt;140" />
           </label>
-          <label>Ara Öğün (mg/dL)
-            <input type="number" id="snackVal" min="20" max="600" inputmode="numeric" placeholder="mg/dL" />
-          </label>
           <label>Akşam Açlık (mg/dL)
             <input type="number" id="eveningFast" min="20" max="600" inputmode="numeric" placeholder="70–99" />
           </label>
           <label>Akşam Tokluk (mg/dL)
             <input type="number" id="eveningPost" min="20" max="600" inputmode="numeric" placeholder="&lt;140" />
           </label>
-          <label>Yatmadan Önce (mg/dL)
-            <input type="number" id="bedtimeVal" min="20" max="600" inputmode="numeric" placeholder="100–140" />
-          </label>
           <label style="grid-column: span 2;">Not / İlaç / İnsülin
-            <input type="text" id="noteInput" placeholder="Sesli veya klavye ile not..." />
+            <input type="text" id="noteInput" placeholder="Klavye veya mikrofonla not..." />
           </label>
         </div>
 
@@ -274,13 +268,12 @@
           <button type="button" class="btn-mic" id="micBtn" onclick="toggleVoice()">Mikrofonla Gir (TR)</button>
           <button type="button" class="btn-export" onclick="exportEditableExcel()">Excel (.xls) Dışa Aktar</button>
           <button type="button" class="btn-export" onclick="exportCSV()">CSV Dışa Aktar</button>
-          <button type="button" class="btn-export" onclick="exportJSON()">Yedek (.json)</button>
           <button type="button" class="btn-export" onclick="window.print()">Yazdır / PDF</button>
           <button type="button" class="btn-danger" onclick="clearAll()">Tümünü Temizle</button>
         </div>
 
         <div class="log-box" id="statusLog">
-          Sesli örnekler: "sabah açlık 94", "sabah tokluk 132", "ara öğün 110", "akşam açlık 98", "akşam tokluk 138", "yatmadan önce 115".
+          Sesli örnekler: "sabah açlık 94", "sabah tokluk 132", "akşam açlık 98", "akşam tokluk 138". Tablodaki hücrelere tıklayarak doğrudan düzenleyebilirsiniz.
         </div>
       </form>
     </section>
@@ -295,13 +288,11 @@
           <thead>
             <tr>
               <th>Tarih</th>
-              <th>Saat (TRT)</th>
+              <th>Saat (TRT 24s)</th>
               <th>Sabah Açlık</th>
               <th>Sabah Tokluk</th>
-              <th>Ara Öğün</th>
               <th>Akşam Açlık</th>
               <th>Akşam Tokluk</th>
-              <th>Yatmadan Önce</th>
               <th>Ort.</th>
               <th>Durum</th>
               <th>Not (Düzenlenebilir)</th>
@@ -315,7 +306,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "github_trt_glucose_v1";
+    const STORAGE_KEY = "github_trt_glucose_v2";
     let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let recognition = null;
     let isListening = false;
@@ -330,35 +321,44 @@
       const m = Object.fromEntries(parts.map(p => [p.type, p.value]));
       return {
         isoDate: `${m.year}-${m.month}-${m.day}`,
-        hhmm: `${m.hour}:${m.minute}`,
-        full: `${m.day}.${m.month}.${m.year} ${m.hour}:${m.minute}:${m.second}`
-      };
-    }
-
-    function updateClock() {
-      document.getElementById("trtClock").textContent = `TRT (UTC+3): ${getTRTParts().full}`;
+        hhmmss: `${m.hour}:${m.minute}:${m.second}`, full: `${m.day}.${m.month}.${m.year} ${m.hour}:${m.minute}:${m.second}` }; }  function updateClock() { document.getElementById("trtClock").textContent = `TRT (UTC+3): ${getTRTParts().full}`;
     }
 
     function setNowTRT() {
       const p = getTRTParts();
       document.getElementById("dateInput").value = p.isoDate;
-      document.getElementById("timeInput").value = p.hhmm;
+      document.getElementById("timeInput").value = p.hhmmss;
+      document.getElementById("statusLog").textContent = `Tarih ve saat TRT (UTC+3) olarak ayarlandı: ${p.full}`;
     }
 
-    async function requestMicPermission() {
+    async function grantAllPermissions() {
       const statusEl = document.getElementById("permStatus");
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = "Mikrofon İzni: Bu ortamda getUserMedia desteklenmiyor.";
-        return;
+      const logEl = document.getElementById("statusLog");
+      const speechSupported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+      let micGranted = false;
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+          micGranted = true;
+        } catch (err) {
+          logEl.textContent = "Mikrofon izni verilmedi veya HTTPS bağlantısı gerekli: " + (err.message || err.name);
+        }
+      } else {
+        logEl.textContent = "Bu tarayıcıda mikrofon API'si bulunamadı.";
       }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach(t => t.stop());
-        statusEl.textContent = "Mikrofon İzni: Verildi (Aktif)";
-        document.getElementById("statusLog").textContent = "Mikrofon izni onaylandı. 'Mikrofonla Gir (TR)' düğmesine basabilirsiniz.";
-      } catch (err) {
-        statusEl.textContent = "Mikrofon İzni: Reddedildi veya HTTPS gerekli";
-        document.getElementById("statusLog").textContent = "İzin alınamadı: " + (err.message || err.name);
+
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const p = await navigator.permissions.query({ name: "microphone" });
+          micGranted = micGranted || p.state === "granted";
+        } catch (_) {}
+      }
+
+      statusEl.textContent = `İzin Durumu: Mikrofon=${micGranted ? "Açık" : "Bekleniyor"} | Ses Tanıma=${speechSupported ? "Destekleniyor" : "Sınırlı"} | Kayıt=Yerel Depolama Açık`;
+      if (micGranted) {
+        logEl.textContent = "Tüm izinler hazır. 'Mikrofonla Gir (TR)' düğmesine basarak sesli kayıt yapabilirsiniz.";
       }
     }
 
@@ -375,14 +375,12 @@
         time: document.getElementById("timeInput").value,
         morningFast: numOrNull("morningFast"),
         morningPost: numOrNull("morningPost"),
-        snack: numOrNull("snackVal"),
         eveningFast: numOrNull("eveningFast"),
         eveningPost: numOrNull("eveningPost"),
-        bedtime: numOrNull("bedtimeVal"),
         note: document.getElementById("noteInput").value.trim()
       });
       saveAndRender();
-      ["morningFast","morningPost","snackVal","eveningFast","eveningPost","bedtimeVal","noteInput"].forEach(id => {
+      ["morningFast", "morningPost", "eveningFast", "eveningPost", "noteInput"].forEach(id => {
         document.getElementById(id).value = "";
       });
       document.getElementById("statusLog").textContent = "Kayıt eklendi (TRT / UTC+3, mg/dL).";
@@ -391,11 +389,7 @@
     function updateField(id, field, rawVal) {
       const item = entries.find(x => x.id === id);
       if (!item) return;
-      if (field === "note") {
-        item.note = rawVal;
-      } else {
-        item[field] = rawVal === "" ? null : Number(rawVal);
-      }
+      item[field] = field === "note" ? rawVal : (rawVal === "" ? null : Number(rawVal));
       saveAndRender();
     }
 
@@ -417,7 +411,7 @@
     }
 
     function avgOf(item) {
-      const vals = [item.morningFast, item.morningPost, item.snack, item.eveningFast, item.eveningPost, item.bedtime]
+      const vals = [item.morningFast, item.morningPost, item.eveningFast, item.eveningPost]
         .filter(v => v !== null && !Number.isNaN(v));
       if (!vals.length) return null;
       return +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
@@ -431,7 +425,7 @@
     }
 
     function renderKPIs() {
-      const vals = entries.flatMap(x => [x.morningFast, x.morningPost, x.snack, x.eveningFast, x.eveningPost, x.bedtime])
+      const vals = entries.flatMap(x => [x.morningFast, x.morningPost, x.eveningFast, x.eveningPost])
         .filter(v => v !== null && !Number.isNaN(v));
       const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : "-";
       document.getElementById("kpiGrid").innerHTML = `
@@ -454,146 +448,4 @@
         const avg = avgOf(x);
         const numCell = (field, val) => `
           <td>
-            <input class="cell-edit" type="number" min="20" max="600" value="${val ?? ""}"
-              onchange="updateField(${x.id}, '${field}', this.value)" />
-          </td>`;
-        return `
-          <tr>
-            <td>${esc(x.date.split("-").reverse().join("."))}</td>
-            <td>${esc(x.time)}</td>
-            ${numCell("morningFast", x.morningFast)}
-            ${numCell("morningPost", x.morningPost)}
-            ${numCell("snack", x.snack)}
-            ${numCell("eveningFast", x.eveningFast)}
-            ${numCell("eveningPost", x.eveningPost)}
-            ${numCell("bedtime", x.bedtime)}
-            <td><strong>${avg ?? ""}</strong></td>
-            <td>${badgeHTML(avg)}</td>
-            <td>
-              <input class="cell-edit" style="text-align:left;min-width:160px;" type="text" value="${esc(x.note)}"
-                onchange="updateField(${x.id}, 'note', this.value)" />
-            </td>
-            <td class="no-print"><button class="btn-danger" onclick="deleteEntry(${x.id})">Sil</button></td>
-          </tr>`;
-      }).join("");
-    }
-
-    async function toggleVoice() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const btn = document.getElementById("micBtn");
-      const log = document.getElementById("statusLog");
-      if (!SpeechRec) {
-        log.textContent = "Bu tarayıcı Web Speech API desteklemiyor; klavye diktesini kullanabilirsiniz.";
-        return;
-      }
-      if (isListening && recognition) {
-        recognition.stop();
-        return;
-      }
-      await requestMicPermission();
-      recognition = new SpeechRec();
-      recognition.lang = "tr-TR";
-      recognition.interimResults = false;
-      recognition.onstart = () => {
-        isListening = true;
-        btn.classList.add("active");
-        btn.textContent = "Dinleniyor... (Durdur)";
-        log.textContent = "Mikrofon dinliyor (TRT / UTC+3)...";
-      };
-      recognition.onresult = (ev) => {
-        const text = ev.results[0][0].transcript.toLowerCase();
-        const match = text.match(/\d{2,3}/);
-        const val = match ? Number(match[0]) : null;
-        document.getElementById("noteInput").value = text;
-        if (val !== null) {
-          if (text.includes("sabah") && text.includes("tok")) document.getElementById("morningPost").value = val;
-          else if (text.includes("sabah")) document.getElementById("morningFast").value = val;
-          else if (text.includes("ara")) document.getElementById("snackVal").value = val;
-          else if (text.includes("akşam") && text.includes("tok")) document.getElementById("eveningPost").value = val;
-          else if (text.includes("akşam")) document.getElementById("eveningFast").value = val;
-          else if (text.includes("yat") || text.includes("gece")) document.getElementById("bedtimeVal").value = val;
-          else document.getElementById("morningFast").value = val;
-        }
-        log.textContent = `Ses algılandı: "${text}" — Kontrol edip 'Kaydı Ekle'ye basın.`;
-      };
-      recognition.onerror = (e) => {
-        log.textContent = "Ses tanıma hatası: " + e.error;
-      };
-      recognition.onend = () => {
-        isListening = false;
-        btn.classList.remove("active");
-        btn.textContent = "Mikrofonla Gir (TR)";
-      };
-      recognition.start();
-    }
-
-    function exportCSV() {
-      const headers = ["Tarih","Saat_TRT","Sabah_Aclik","Sabah_Tokluk","Ara_Ogun","Aksam_Aclik","Aksam_Tokluk","Yatmadan_Once","Ortalama","Not"];
-      const rows = entries.map(x => [
-        x.date, x.time, x.morningFast ?? "", x.morningPost ?? "", x.snack ?? "",
-        x.eveningFast ?? "", x.eveningPost ?? "", x.bedtime ?? "", avgOf(x) ?? "",
-        `"${String(x.note || "").replace(/"/g, '""')}"`
-      ].join(","));
-      downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\n"), "kan_sekeri_TRT.csv", "text/csv;charset=utf-8;");
-    }
-
-    function exportEditableExcel() {
-      const rowsXml = entries.map(x => {
-        const cells = [
-          x.date, x.time, x.morningFast ?? "", x.morningPost ?? "", x.snack ?? "",
-          x.eveningFast ?? "", x.eveningPost ?? "", x.bedtime ?? "", avgOf(x) ?? "", x.note || ""
-        ];
-        return "<Row>" + cells.map((c, idx) => {
-          const isNum = typeof c === "number" && !Number.isNaN(c);
-          return `<Cell><Data ss:Type="${isNum ? "Number" : "String"}">${esc(c)}</Data></Cell>`;
-        }).join("") + "</Row>";
-      }).join("");
-
-      const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  <Worksheet ss:Name="Kan Sekeri TRT">
-    <Table>
-      <Row>
-        <Cell><Data ss:Type="String">Tarih</Data></Cell>
-        <Cell><Data ss:Type="String">Saat (TRT 24s)</Data></Cell>
-        <Cell><Data ss:Type="String">Sabah Açlık (mg/dL)</Data></Cell>
-        <Cell><Data ss:Type="String">Sabah Tokluk (mg/dL)</Data></Cell>
-        <Cell><Data ss:Type="String">Ara Öğün (mg/dL)</Data></Cell>
-        <Cell><Data ss:Type="String">Akşam Açlık (mg/dL)</Data></Cell>
-        <Cell><Data ss:Type="String">Akşam Tokluk (mg/dL)</Data></Cell>
-        <Cell><Data ss:Type="String">Yatmadan Önce (mg/dL)</Data></Cell>
-        <Cell><Data ss:Type="String">Ortalama</Data></Cell>
-        <Cell><Data ss:Type="String">Not / İlaç</Data></Cell>
-      </Row>
-      ${rowsXml}
-    </Table>
-  </Worksheet>
-</Workbook>`;
-      downloadFile(xml, "kan_sekeri_TRT_duzenlenebilir.xls", "application/vnd.ms-excel;charset=utf-8;");
-    }
-
-    function exportJSON() {
-      downloadFile(JSON.stringify(entries, null, 2), "kan_sekeri_TRT_yedek.json", "application/json;charset=utf-8;");
-    }
-
-    function downloadFile(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    updateClock();
-    setInterval(updateClock, 1000);
-    setNowTRT();
-    saveAndRender();
-  </script>
-</body>
-</html>
-
-  
+            <input class="cell-edit" type="number" min="20" max="6
