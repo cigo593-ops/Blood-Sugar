@@ -59,6 +59,7 @@
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
     .voice-hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
     .voice-transcript { font-size: 0.9rem; color: var(--primary-dark); font-weight: 600; margin-top: 8px; min-height: 20px; }
+    .voice-status { font-size: 0.78rem; color: #b45309; margin-top: 4px; min-height: 16px; }
 
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
@@ -162,6 +163,7 @@
       </button>
       <div class="voice-hint">Örnek: <em>"Sabah açlık 105"</em> veya <em>"Akşam tokluk 142"</em></div>
       <div class="voice-transcript" id="transcript"></div>
+      <div class="voice-status" id="voiceStatus"></div>
     </div>
 
     <div class="grid">
@@ -228,13 +230,19 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'kan_sekeri_kayitlari_v4';
+  const STORAGE_KEY = 'kan_sekeri_kayitlari_v5';
   let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let selectedPeriod = 'Sabah';
   let selectedMeal = 'Açlık';
   let editingId = null;
   let recognition = null;
   let isListening = false;
+
+  const TR_NUMBERS = {
+    'sıfır': 0, 'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4, 'beş': 5, 'altı': 6, 'yedi': 7, 'sekiz': 8, 'dokuz': 9,
+    'on': 10, 'yirmi': 20, 'otuz': 30, 'kırk': 40, 'elli': 50, 'altmış': 60, 'yetmiş': 70, 'seksen': 80, 'doksan': 90,
+    'yüz': 100, 'iki yüz': 200, 'üç yüz': 300, 'dört yüz': 400, 'beş yüz': 500
+  };
 
   function setNow(overridePeriod = false) {
     const now = new Date();
@@ -294,15 +302,8 @@
     document.getElementById('glucoseInput').value = '';
   }
 
-  function startEdit(id) {
-    editingId = id;
-    render();
-  }
-
-  function cancelEdit() {
-    editingId = null;
-    render();
-  }
+  function startEdit(id) { editingId = id; render(); }
+  function cancelEdit() { editingId = null; render(); }
 
   function saveEdit(id) {
     const date = document.getElementById(`edit-date-${id}`).value;
@@ -411,29 +412,12 @@
     const rowsHtml = records.map(r => {
       const ev = evaluateGlucose(r.value, r.meal).text;
       return `<tr>
-        <td>${escapeHtml(r.date)}</td>
-        <td>${escapeHtml(r.time)}</td>
-        <td>${escapeHtml(r.period)}</td>
-        <td>${escapeHtml(r.meal)}</td>
-        <td>${r.value}</td>
-        <td>${escapeHtml(ev)}</td>
+        <td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.time)}</td><td>${escapeHtml(r.period)}</td>
+        <td>${escapeHtml(r.meal)}</td><td>${r.value}</td><td>${escapeHtml(ev)}</td>
       </tr>`;
     }).join('');
 
-    const xlsContent = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-      <head><meta charset="UTF-8" /></head>
-      <body>
-        <table border="1">
-          <thead>
-            <tr>
-              <th>Tarih</th><th>Saat</th><th>Zaman</th><th>Durum</th><th>Deger (mg/dL)</th><th>Degerlendirme</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </body></html>`;
-
+    const xlsContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8" /></head><body><table border="1"><thead><tr><th>Tarih</th><th>Saat</th><th>Zaman</th><th>Durum</th><th>Deger (mg/dL)</th><th>Degerlendirme</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
     const blob = new Blob(['﻿' + xlsContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -445,8 +429,35 @@
     setTimeout(() => URL.revokeObjectURL(url), 1200);
   }
 
-  function exportPDF() {
-    window.print();
+  function exportPDF() { window.print(); }
+
+  function extractNumberFromTurkish(lower) {
+    const digitMatch = lower.match(/ (\d{2,3}) /);
+    if (digitMatch) return parseInt(digitMatch[1], 10);
+
+    let total = 0;
+    let found = false;
+    if (lower.includes('yüz')) {
+      total += 100;
+      found = true;
+      const beforeYuz = lower.split('yüz')[0].trim().split(/\s+/).pop();
+      if (TR_NUMBERS[beforeYuz] && TR_NUMBERS[beforeYuz] >= 2 && TR_NUMBERS[beforeYuz] <= 5) {
+        total = TR_NUMBERS[beforeYuz] * 100;
+      }
+      const afterYuz = lower.split('yüz')[1] || '';
+      for (const [k, v] of Object.entries(TR_NUMBERS)) {
+        if (v < 100 && new RegExp(`\b${k}\b`).test(afterYuz)) total += v;
+      }
+      return total;
+    }
+    const tokens = lower.split(/\s+/);
+    for (const t of tokens) {
+      if (TR_NUMBERS[t] !== undefined && TR_NUMBERS[t] >= 20) {
+        total += TR_NUMBERS[t];
+        found = true;
+      }
+    }
+    return found ? total : null;
   }
 
   function parseSpeech(text) {
@@ -464,37 +475,90 @@
     if (lower.includes('açlık') || lower.includes('aclik') || lower.includes('aç')) setMeal('Açlık');
     if (lower.includes('tokluk') || lower.includes('tok')) setMeal('Tokluk');
 
-    const numMatch = lower.match(/\b(\d{2,3})\b/);
-    if (numMatch) {
-      const val = parseInt(numMatch[1], 10);
-      if (val >= 20 && val <= 800) {
-        document.getElementById('glucoseInput').value = val;
-        addRecord();
-      }
+    const val = extractNumberFromTurkish(lower);
+    if (val !== null && val >= 20 && val <= 800) {
+      document.getElementById('glucoseInput').value = val;
+      addRecord();
+      document.getElementById('voiceStatus').textContent = `Kaydedildi: ${val} mg/dL`;
+    } else {
+      document.getElementById('voiceStatus').textContent = 'Sayı algılanamadı; değeri kutuya yazıp Kaydet’e basın.';
     }
   }
 
-  function toggleVoice() {
+  async function requestMicPermissionFirst() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      return true;
+    } catch (err) {
+      document.getElementById('voiceStatus').textContent =
+        'Mikrofon izni reddedildi veya engellendi (' + (err.name || err.message) + ').';
+      return false;
+    }
+  }
+
+  async function toggleVoice() {
+    const statusEl = document.getElementById('voiceStatus');
+    statusEl.textContent = '';
+
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      statusEl.textContent = 'Sesli giriş için HTTPS bağlantısı (GitHub Pages) gereklidir.';
+      return;
+    }
+
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { alert('Tarayıcınız sesli girişi desteklemiyor. Google Chrome kullanın.'); return; }
-    if (isListening && recognition) { recognition.stop(); return; }
+    if (!SR) {
+      statusEl.textContent = 'Bu tarayıcı Web Speech API desteklemiyor. Android’de Google Chrome kullanın veya klavyedeki 🎙️ tuşunu kullanın.';
+      return;
+    }
+
+    if (isListening && recognition) {
+      recognition.stop();
+      return;
+    }
+
+    const allowed = await requestMicPermissionFirst();
+    if (!allowed) return;
 
     recognition = new SR();
     recognition.lang = 'tr-TR';
     recognition.interimResults = false;
-    const btn = document.getElementById('micBtn');
+    recognition.maxAlternatives = 1;
 
-    recognition.onstart = () => { isListening = true; btn.className = 'btn-mic listening'; btn.textContent = 'Dinleniyor...'; };
+    const btn = document.getElementById('micBtn');
+    recognition.onstart = () => {
+      isListening = true;
+      btn.className = 'btn-mic listening';
+      btn.textContent = 'Dinleniyor...';
+      statusEl.textContent = 'Konuşun (ör: "Sabah açlık 105")';
+    };
     recognition.onresult = (e) => {
       const text = e.results[e.results.length - 1][0].transcript;
       document.getElementById('transcript').textContent = 'Algılanan: ' + text;
       parseSpeech(text);
     };
     recognition.onerror = (e) => {
-      document.getElementById('transcript').textContent = 'Hata: ' + e.error;
+      const map = {
+        'not-allowed': 'Mikrofon izni verilmedi. Tarayıcı Site Ayarları’ndan Mikrofon’a izin verin.',
+        'service-not-allowed': 'Google konuşma servisi engelli (Android’de Google uygulaması/Speech Services güncel olmalı).',
+        'network': 'Ses tanıma için internet bağlantısı gerekli.',
+        'no-speech': 'Ses duyulmadı, tekrar deneyin.',
+        'audio-capture': 'Mikrofona erişilemedi.'
+      };
+      statusEl.textContent = map[e.error] || ('Ses hatası: ' + e.error);
     };
-    recognition.onend = () => { isListening = false; btn.className = 'btn-mic'; btn.textContent = '🎙️ Mikrofonla Söyle'; };
-    recognition.start();
+    recognition.onend = () => {
+      isListening = false;
+      btn.className = 'btn-mic';
+      btn.textContent = '🎙️ Mikrofonla Söyle';
+    };
+
+    try {
+      recognition.start();
+    } catch (err) {
+      statusEl.textContent = 'Dinleme başlatılamadı: ' + err.message;
+    }
   }
 
   setNow(true);
