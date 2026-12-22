@@ -1,10 +1,22 @@
+Gemini
+Neuer Chat
+Chats durchsuchen
+Mediathek
+Bilder
+Geplant
+Anpassen
+Cihan Guide
+index
+Exportieren
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f766e" />
-  <title>Kan Şekeri Takip Çizelgesi</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Kan Şekeri Takip Çizelgesi (TRT / UTC+3)</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -21,136 +33,154 @@
       --warn-bg: #fef3c7;
       --ok: #15803d;
       --ok-bg: #dcfce7;
+      --low: #2563eb;
+      --low-bg: #dbeafe;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .container { max-width: 860px; margin: 0 auto; }
+    .container { max-width: 960px; margin: 0 auto; }
+
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; padding: 18px 20px; border-radius: 16px; margin-bottom: 16px;
+      color: #fff; padding: 18px 20px; border-radius: 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
     header h1 { margin: 0 0 4px; font-size: 1.35rem; }
-    header p { margin: 0; font-size: 0.85rem; opacity: 0.9; }
+    header p { margin: 0; font-size: 0.85rem; opacity: 0.92; }
+    .clock-pill {
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+    }
 
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 440px) { .stats { grid-template-columns: 1fr; } }
     .stat-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; text-align: center;
     }
-    .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .stat-val { font-size: 1.35rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); }
 
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; margin-bottom: 16px;
+      padding: 16px; margin-bottom: 14px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--text); }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
 
     .voice-box {
       background: #f0fdfa; border: 1px dashed #14b8a6; border-radius: 12px;
-      padding: 12px; margin-bottom: 14px; text-align: center;
+      padding: 14px; margin-bottom: 14px; text-align: center;
     }
+    .voice-controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
     .btn-mic {
       background: #0d9488; color: #fff; border: none; border-radius: 999px;
-      padding: 12px 24px; font-size: 1rem; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 8px; transition: 0.2s;
+      padding: 12px 22px; font-size: 0.98rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
     }
     .btn-mic.listening { background: var(--danger); animation: pulse 1.2s infinite; }
-    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
-    .voice-hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
-    .voice-transcript { font-size: 0.9rem; color: var(--primary-dark); font-weight: 600; margin-top: 8px; min-height: 20px; }
-    .voice-status { font-size: 0.78rem; color: #b45309; margin-top: 4px; min-height: 16px; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.45); } 70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
+    .btn-perm {
+      background: #e2e8f0; color: #0f172a; border: none; border-radius: 999px;
+      padding: 10px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .voice-hint { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .voice-transcript { font-size: 0.92rem; color: var(--primary-dark); font-weight: 700; margin-top: 6px; min-height: 20px; }
+    .voice-status { font-size: 0.8rem; color: #b45309; margin-top: 4px; min-height: 18px; }
 
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
-
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       font-size: 0.95rem; background: #fff; color: var(--text);
     }
-
     .row-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn-now {
       background: var(--primary-light); color: var(--primary-dark); border: none;
-      padding: 10px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      padding: 10px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
 
     .seg-group { display: flex; gap: 8px; }
     .seg-btn {
       flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 10px;
-      background: #f8fafc; font-weight: 600; cursor: pointer; text-align: center;
+      background: #f8fafc; font-weight: 700; cursor: pointer; text-align: center;
     }
     .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-    .btn-save {
-      flex: 2; min-width: 180px; background: var(--primary); color: #fff; border: none; padding: 12px;
-      border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-export-xls {
-      flex: 1; min-width: 140px; background: #166534; color: #fff; border: none; padding: 12px;
-      border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-    }
-    .btn-export-pdf {
-      flex: 1; min-width: 140px; background: #334155; color: #fff; border: none; padding: 12px;
-      border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-    }
+    .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .btn-save { flex: 2; min-width: 170px; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 0.98rem; font-weight: 700; cursor: pointer; }
+    .btn-xls { flex: 1; min-width: 130px; background: #166534; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-xlsx { flex: 1; min-width: 130px; background: #15803d; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-pdf { flex: 1; min-width: 120px; background: #334155; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-imp { flex: 1; min-width: 135px; background: #0369a1; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; text-align: center; }
 
-    .filter-bar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 9px 7px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { background: #f1f5f9; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
-    .b-low { background: #dbeafe; color: #2563eb; }
-    .b-ok { background: #dcfce7; color: #15803d; }
-    .b-warn { background: #fef3c7; color: #d97706; }
-    .b-high { background: #fee2e2; color: #dc2626; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f1f5f9; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .b-low { background: var(--low-bg); color: var(--low); }
+    .b-ok { background: var(--ok-bg); color: var(--ok); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-high { background: var(--danger-bg); color: var(--danger); }
 
     .inline-edit { display: flex; gap: 4px; align-items: center; }
     .inline-date { width: auto; padding: 5px 6px; font-size: 0.8rem; border-radius: 7px; }
     .inline-time { width: auto; padding: 5px 6px; font-size: 0.8rem; border-radius: 7px; }
-    .inline-val { width: 68px; padding: 5px 6px; font-size: 0.82rem; border-radius: 7px; }
+    .inline-val { width: 66px; padding: 5px 6px; font-size: 0.82rem; border-radius: 7px; }
+    .inline-note { width: 115px; padding: 5px 6px; font-size: 0.8rem; border-radius: 7px; }
     .inline-sel { width: auto; padding: 5px 6px; font-size: 0.8rem; border-radius: 7px; }
-
     .icon-btn { border: none; background: #f1f5f9; color: #0f172a; border-radius: 7px; padding: 6px 8px; cursor: pointer; font-weight: 700; font-size: 0.8rem; }
     .icon-btn.save { background: #dcfce7; color: #15803d; }
     .icon-btn.del { background: #fee2e2; color: #dc2626; }
     .table-wrap { overflow-x: auto; }
 
+    .print-header { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
-      header, .voice-box, .actions, .btn-now, .del-btn, .icon-btn, .no-print { display: none !important; }
-      .card { border: none; box-shadow: none; padding: 0; }
-      .print-title { display: block !important; margin-bottom: 12px; }
+      header, .voice-box, .actions, .btn-now, .icon-btn, .no-print { display: none !important; }
+      .card { border: none; padding: 0; }
+      .print-header { display: block; margin-bottom: 12px; }
     }
-    .print-title { display: none; }
   </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>🩸 Kan Şekeri Takip Çizelgesi</h1>
-    <p>Sabah &amp; Akşam • Açlık &amp; Tokluk • Düzenlenebilir Saat • Excel &amp; PDF İndir</p>
+    <div>
+      <h1>🩸 Kan Şekeri Takip Çizelgesi</h1>
+      <p>Sabah &amp; Akşam • Açlık &amp; Tokluk • Sesli Kayıt • Excel/PDF Düzenleme &amp; Dışa Aktarım</p>
+    </div>
+    <div class="clock-pill" id="trtClock">TRT (UTC+3): --:--:--</div>
   </header>
 
-  <div class="print-title">
-    <h2>Kan Şekeri Takip Raporu</h2>
+  <div class="print-header">
+    <h2>Kan Şekeri Takip Raporu (İstanbul / TRT UTC+3)</h2>
     <p id="printSummary"></p>
   </div>
 
   <div class="stats">
     <div class="stat-card">
-      <div class="stat-label">Açlık Ortalaması</div>
+      <div class="stat-label">Açlık Ort.</div>
       <div class="stat-val" id="avgFasting">-</div>
+      <div class="stat-sub">mg/dL</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Tokluk Ortalaması</div>
+      <div class="stat-label">Tokluk Ort.</div>
       <div class="stat-val" id="avgPost">-</div>
+      <div class="stat-sub">mg/dL</div>
     </div>
     <div class="stat-card">
       <div class="stat-label">Son Ölçüm</div>
       <div class="stat-val" id="lastVal">-</div>
+      <div class="stat-sub" id="lastMeta">Kayıt yok</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Toplam Kayıt</div>
+      <div class="stat-val" id="totalCount">0</div>
+      <div class="stat-sub">TRT (UTC+3)</div>
     </div>
   </div>
 
@@ -158,21 +188,24 @@
     <h2>Yeni Ölçüm Ekle</h2>
 
     <div class="voice-box">
-      <button type="button" class="btn-mic" id="micBtn" onclick="toggleVoice()">
-        🎙️ Mikrofonla Söyle
-      </button>
-      <div class="voice-hint">Örnek: <em>"Sabah açlık 105"</em> veya <em>"Akşam tokluk 142"</em></div>
+      <div class="voice-controls">
+        <button type="button" class="btn-mic" id="micBtn" onclick="toggleVoice()">🎙️ Mikrofonla Söyle</button>
+        <button type="button" class="btn-perm" onclick="grantAllPermissions()">🔓 İzinleri Kontrol Et / Ver</button>
+      </div>
+      <div class="voice-hint">
+        Örnek: <em>"Sabah açlık 105"</em>, <em>"Akşam tokluk 148 saat 21:30 yürüyüş sonrası"</em>, <em>"Sabah açlık yüz on iki"</em>
+      </div>
       <div class="voice-transcript" id="transcript"></div>
       <div class="voice-status" id="voiceStatus"></div>
     </div>
 
     <div class="grid">
       <div>
-        <label>Tarih ve Saat (Düzenlenebilir)</label>
+        <label>Tarih ve Saat (TRT / UTC+3 - Düzenlenebilir)</label>
         <div class="row-inline">
           <input type="date" id="dateInput" />
           <input type="time" id="timeInput" />
-          <button type="button" class="btn-now" onclick="setNow(false)">Şimdi</button>
+          <button type="button" class="btn-now" onclick="setNowTRT(false)">Şimdi (TRT)</button>
         </div>
       </div>
 
@@ -196,31 +229,53 @@
         <label>Şeker Değeri (mg/dL)</label>
         <input type="number" id="glucoseInput" placeholder="Örn: 110" min="20" max="800" inputmode="numeric" />
       </div>
+
+      <div style="grid-column: 1 / -1;">
+        <label>Not (İsteğe Bağlı - Sesle de eklenir)</label>
+        <input type="text" id="noteInput" placeholder="Örn: Kahvaltı öncesi, ilaç sonrası..." />
+      </div>
     </div>
 
     <div class="actions">
       <button type="button" class="btn-save" onclick="addRecord()">✅ Çizelgeye Kaydet</button>
-      <button type="button" class="btn-export-xls" onclick="exportExcel()">📊 Excel (.xls) İndir</button>
-      <button type="button" class="btn-export-pdf" onclick="exportPDF()">📄 PDF İndir</button>
+      <button type="button" class="btn-xls" onclick="exportExcelXLS()">📊 Excel (.xls)</button>
+      <button type="button" class="btn-xlsx" onclick="exportCSVForExcel()">📑 Excel CSV (.csv)</button>
+      <button type="button" class="btn-pdf" onclick="window.print()">📄 PDF İndir</button>
+      <label class="btn-imp" for="excelImportInput">📥 Excel/CSV Düzenle (İçe Aktar)</label>
+      <input type="file" id="excelImportInput" accept=".csv,.xls,.xlsx,.txt" style="display:none;" onchange="importSpreadsheet(event)" />
     </div>
   </div>
 
   <div class="card">
-    <div class="filter-bar">
+    <div class="toolbar">
       <h2 style="margin:0;">Kayıtlı Ölçümler</h2>
-      <span class="no-print" style="font-size:0.78rem;color:var(--muted);">Satırdaki ✏️ butonuyla tarih, saat, değer veya öğünü düzenleyebilirsiniz.</span>
+      <div class="row-inline no-print">
+        <select id="filterMeal" onchange="render()" style="width:auto;padding:6px 10px;font-size:0.84rem;">
+          <option value="ALL">Tümü (Açlık + Tokluk)</option>
+          <option value="Açlık">Açlık</option>
+          <option value="Tokluk">Tokluk</option>
+        </select>
+        <select id="filterPeriod" onchange="render()" style="width:auto;padding:6px 10px;font-size:0.84rem;">
+          <option value="ALL">Sabah + Akşam</option>
+          <option value="Sabah">Sabah</option>
+          <option value="Akşam">Akşam</option>
+        </select>
+        <button type="button" class="icon-btn del" onclick="clearAllRecords()">Tümünü Sil</button>
+      </div>
     </div>
+
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Tarih</th>
+            <th>Tarih (TRT)</th>
             <th>Saat</th>
             <th>Zaman</th>
             <th>Durum</th>
             <th>Değer</th>
             <th>Değerlendirme</th>
-            <th class="no-print">İşlem</th>
+            <th>Not</th>
+            <th class="no-print">Düzenle</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -230,7 +285,8 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'kan_sekeri_kayitlari_v5';
+  const TIMEZONE = 'Europe/Istanbul';
+  const STORAGE_KEY = 'kan_sekeri_trt_v1';
   let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let selectedPeriod = 'Sabah';
   let selectedMeal = 'Açlık';
@@ -241,19 +297,32 @@
   const TR_NUMBERS = {
     'sıfır': 0, 'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4, 'beş': 5, 'altı': 6, 'yedi': 7, 'sekiz': 8, 'dokuz': 9,
     'on': 10, 'yirmi': 20, 'otuz': 30, 'kırk': 40, 'elli': 50, 'altmış': 60, 'yetmiş': 70, 'seksen': 80, 'doksan': 90,
-    'yüz': 100, 'iki yüz': 200, 'üç yüz': 300, 'dört yüz': 400, 'beş yüz': 500
+    'yüz': 100
   };
 
-  function setNow(overridePeriod = false) {
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    document.getElementById('dateInput').value = `${yyyy}-${mm}-${dd}`;
-    document.getElementById('timeInput').value =
-      String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  function getTRTParts(dateObj = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TIMEZONE,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false
+    }).formatToParts(dateObj);
+    const map = {};
+    for (const p of parts) map[p.type] = p.value;
+    return map;
+  }
+
+  function updateClock() {
+    const p = getTRTParts(new Date());
+    document.getElementById('trtClock').textContent = `TRT (UTC+3): ${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+  }
+
+  function setNowTRT(overridePeriod = false) {
+    const p = getTRTParts(new Date());
+    document.getElementById('dateInput').value = `${p.year}-${p.month}-${p.day}`;
+    document.getElementById('timeInput').value = `${p.hour}:${p.minute}`;
     if (overridePeriod) {
-      setPeriod(now.getHours() < 15 ? 'Sabah' : 'Akşam');
+      setPeriod(parseInt(p.hour, 10) < 15 ? 'Sabah' : 'Akşam');
     }
   }
 
@@ -275,49 +344,66 @@
       if (val <= 100) return { text: 'Normal', cls: 'b-ok' };
       if (val <= 125) return { text: 'Sınırda', cls: 'b-warn' };
       return { text: 'Yüksek', cls: 'b-high' };
-    } else {
-      if (val <= 140) return { text: 'Normal', cls: 'b-ok' };
-      if (val <= 199) return { text: 'Sınırda', cls: 'b-warn' };
-      return { text: 'Yüksek', cls: 'b-high' };
     }
+    if (val <= 140) return { text: 'Normal', cls: 'b-ok' };
+    if (val <= 199) return { text: 'Sınırda', cls: 'b-warn' };
+    return { text: 'Yüksek', cls: 'b-high' };
   }
 
   function sortRecords() {
     records.sort((a, b) => (`${b.date} ${b.time}`).localeCompare(`${a.date} ${a.time}`));
   }
 
-  function addRecord() {
-    const date = document.getElementById('dateInput').value;
-    const time = document.getElementById('timeInput').value;
-    const val = parseInt(document.getElementById('glucoseInput').value, 10);
+  function addRecord(customDate, customTime, customPeriod, customMeal, customVal, customNote, silentAlert = false) {
+    const nowP = getTRTParts(new Date());
+    const fallbackDate = `${nowP.year}-${nowP.month}-${nowP.day}`;
+    const fallbackTime = `${nowP.hour}:${nowP.minute}`;
 
-    if (!date || !time || isNaN(val) || val < 20 || val > 800) {
-      alert('Lütfen geçerli bir tarih, saat ve değer (20-800) girin.');
-      return;
+    const date = (customDate || document.getElementById('dateInput').value || fallbackDate).trim();
+    const time = (customTime || document.getElementById('timeInput').value || fallbackTime).trim();
+    const period = customPeriod || selectedPeriod;
+    const meal = customMeal || selectedMeal;
+    const rawVal = customVal !== undefined ? customVal : parseInt(document.getElementById('glucoseInput').value, 10);
+    const val = Number(rawVal);
+    const note = customNote !== undefined ? customNote : document.getElementById('noteInput').value.trim();
+
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+    const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+
+    if (!validDate || !validTime || isNaN(val) || val < 20 || val > 800) {
+      const msg = 'Lütfen geçerli tarih, saat ve değer (20-800 mg/dL) girin.';
+      if (silentAlert) {
+        document.getElementById('voiceStatus').textContent = msg;
+      } else {
+        alert(msg);
+      }
+      return false;
     }
 
-    records.unshift({ id: Date.now(), date, time, period: selectedPeriod, meal: selectedMeal, value: val });
+    records.unshift({ id: Date.now() + Math.random(), date, time, period, meal, value: val, note });
     sortRecords();
     saveAndRender();
     document.getElementById('glucoseInput').value = '';
+    document.getElementById('noteInput').value = '';
+    return true;
   }
 
   function startEdit(id) { editingId = id; render(); }
   function cancelEdit() { editingId = null; render(); }
 
   function saveEdit(id) {
-    const date = document.getElementById(`edit-date-${id}`).value;
-    const time = document.getElementById(`edit-time-${id}`).value;
-    const period = document.getElementById(`edit-period-${id}`).value;
-    const meal = document.getElementById(`edit-meal-${id}`).value;
-    const val = parseInt(document.getElementById(`edit-val-${id}`).value, 10);
+    const date = document.getElementById(`ed-date-${id}`).value;
+    const time = document.getElementById(`ed-time-${id}`).value;
+    const period = document.getElementById(`ed-period-${id}`).value;
+    const meal = document.getElementById(`ed-meal-${id}`).value;
+    const val = parseInt(document.getElementById(`ed-val-${id}`).value, 10);
+    const note = document.getElementById(`ed-note-${id}`).value.trim();
 
     if (!date || !time || isNaN(val) || val < 20 || val > 800) {
       alert('Geçerli tarih, saat ve değer (20-800) girin.');
       return;
     }
-
-    records = records.map(r => r.id === id ? { ...r, date, time, period, meal, value: val } : r);
+    records = records.map(r => r.id === id ? { ...r, date, time, period, meal, value: val, note } : r);
     editingId = null;
     sortRecords();
     saveAndRender();
@@ -329,61 +415,90 @@
     saveAndRender();
   }
 
+  function clearAllRecords() {
+    if (!records.length) return;
+    if (!confirm('Tüm kayıtlar silinsin mi?')) return;
+    records = [];
+    editingId = null;
+    saveAndRender();
+  }
+
   function saveAndRender() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     render();
   }
 
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   function render() {
+    const fMeal = document.getElementById('filterMeal').value;
+    const fPeriod = document.getElementById('filterPeriod').value;
+
     const fasting = records.filter(r => r.meal === 'Açlık').map(r => r.value);
     const post = records.filter(r => r.meal === 'Tokluk').map(r => r.value);
-
-    const avgF = fasting.length ? Math.round(fasting.reduce((a,b)=>a+b, 0)/fasting.length) : '-';
-    const avgP = post.length ? Math.round(post.reduce((a,b)=>a+b, 0)/post.length) : '-';
+    const avgF = fasting.length ? Math.round(fasting.reduce((a,b)=>a+b,0)/fasting.length) : '-';
+    const avgP = post.length ? Math.round(post.reduce((a,b)=>a+b,0)/post.length) : '-';
 
     document.getElementById('avgFasting').textContent = avgF;
     document.getElementById('avgPost').textContent = avgP;
-    document.getElementById('lastVal').textContent = records.length ? records[0].value + ' mg/dL' : '-';
+    document.getElementById('totalCount').textContent = records.length;
+
+    if (records.length) {
+      const last = records[0];
+      document.getElementById('lastVal').textContent = `${last.value} mg/dL`;
+      document.getElementById('lastMeta').textContent = `${last.date} ${last.time} • ${last.period} ${last.meal}`;
+    } else {
+      document.getElementById('lastVal').textContent = '-';
+      document.getElementById('lastMeta').textContent = 'Kayıt yok';
+    }
+
     document.getElementById('printSummary').textContent =
       `Açlık Ort.: ${avgF} mg/dL | Tokluk Ort.: ${avgP} mg/dL | Toplam Kayıt: ${records.length}`;
 
+    const filtered = records.filter(r =>
+      (fMeal === 'ALL' || r.meal === fMeal) &&
+      (fPeriod === 'ALL' || r.period === fPeriod)
+    );
+
     const tbody = document.getElementById('tableBody');
-    if (!records.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px;">Henüz kayıt yok.</td></tr>';
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:18px;">Kayıt bulunamadı.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = records.map(r => {
+    tbody.innerHTML = filtered.map(r => {
       const ev = evaluateGlucose(r.value, r.meal);
       if (editingId === r.id) {
         return `
           <tr>
-            <td><input type="date" id="edit-date-${r.id}" class="inline-date" value="${r.date}" /></td>
-            <td><input type="time" id="edit-time-${r.id}" class="inline-time" value="${r.time}" /></td>
+            <td><input type="date" id="ed-date-${r.id}" class="inline-date" value="${r.date}" /></td>
+            <td><input type="time" id="ed-time-${r.id}" class="inline-time" value="${r.time}" /></td>
             <td>
-              <select id="edit-period-${r.id}" class="inline-sel">
+              <select id="ed-period-${r.id}" class="inline-sel">
                 <option value="Sabah" ${r.period === 'Sabah' ? 'selected' : ''}>Sabah</option>
                 <option value="Akşam" ${r.period === 'Akşam' ? 'selected' : ''}>Akşam</option>
               </select>
             </td>
             <td>
-              <select id="edit-meal-${r.id}" class="inline-sel">
+              <select id="ed-meal-${r.id}" class="inline-sel">
                 <option value="Açlık" ${r.meal === 'Açlık' ? 'selected' : ''}>Açlık</option>
                 <option value="Tokluk" ${r.meal === 'Tokluk' ? 'selected' : ''}>Tokluk</option>
               </select>
             </td>
-            <td><input type="number" id="edit-val-${r.id}" class="inline-val" value="${r.value}" min="20" max="800" /></td>
+            <td><input type="number" id="ed-val-${r.id}" class="inline-val" value="${r.value}" min="20" max="800" /></td>
             <td><span class="badge ${ev.cls}">${ev.text}</span></td>
+            <td><input type="text" id="ed-note-${r.id}" class="inline-note" value="${escapeHtml(r.note)}" /></td>
             <td class="no-print">
               <div class="inline-edit">
-                <button class="icon-btn save" onclick="saveEdit(${r.id})" title="Kaydet">✓</button>
-                <button class="icon-btn" onclick="cancelEdit()" title="İptal">✕</button>
+                <button class="icon-btn save" onclick="saveEdit(${r.id})">✓</button>
+                <button class="icon-btn" onclick="cancelEdit()">✕</button>
               </div>
             </td>
           </tr>
         `;
       }
-
       return `
         <tr>
           <td><strong>${r.date}</strong></td>
@@ -392,6 +507,7 @@
           <td>${r.meal}</td>
           <td><strong>${r.value}</strong> mg/dL</td>
           <td><span class="badge ${ev.cls}">${ev.text}</span></td>
+          <td>${escapeHtml(r.note) || '-'}</td>
           <td class="no-print">
             <div class="inline-edit">
               <button class="icon-btn" onclick="startEdit(${r.id})" title="Düzenle">✏️</button>
@@ -403,123 +519,210 @@
     }).join('');
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  function exportExcel() {
-    if (!records.length) { alert('Dışa aktarılacak kayıt yok.'); return; }
-    const rowsHtml = records.map(r => {
-      const ev = evaluateGlucose(r.value, r.meal).text;
-      return `<tr>
-        <td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.time)}</td><td>${escapeHtml(r.period)}</td>
-        <td>${escapeHtml(r.meal)}</td><td>${r.value}</td><td>${escapeHtml(ev)}</td>
-      </tr>`;
-    }).join('');
-
-    const xlsContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8" /></head><body><table border="1"><thead><tr><th>Tarih</th><th>Saat</th><th>Zaman</th><th>Durum</th><th>Deger (mg/dL)</th><th>Degerlendirme</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
-    const blob = new Blob(['﻿' + xlsContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  function downloadBlob(content, mime, filename) {
+    const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `kan_sekeri_takip_${new Date().toISOString().slice(0,10)}.xls`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1200);
   }
 
-  function exportPDF() { window.print(); }
+  function exportExcelXLS() {
+    if (!records.length) { alert('Dışa aktarılacak kayıt yok.'); return; }
+    const rows = records.map(r => `<tr>
+      <td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.time)}</td><td>${escapeHtml(r.period)}</td>
+      <td>${escapeHtml(r.meal)}</td><td>${r.value}</td><td>${escapeHtml(evaluateGlucose(r.value, r.meal).text)}</td>
+      <td>${escapeHtml(r.note)}</td>
+    </tr>`).join('');
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8" /></head><body><table border="1"><thead><tr><th>Tarih (TRT)</th><th>Saat</th><th>Zaman</th><th>Durum</th><th>Deger (mg/dL)</th><th>Degerlendirme</th><th>Not</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    downloadBlob('﻿' + html, 'application/vnd.ms-excel;charset=utf-8;', `kan_sekeri_trt_${getTRTParts().year}-${getTRTParts().month}-${getTRTParts().day}.xls`);
+  }
 
-  function extractNumberFromTurkish(lower) {
-    const digitMatch = lower.match(/ (\d{2,3}) /);
-    if (digitMatch) return parseInt(digitMatch[1], 10);
+  function exportCSVForExcel() {
+    if (!records.length) { alert('Dışa aktarılacak kayıt yok.'); return; }
+    const header = 'Tarih (TRT);Saat;Zaman;Durum;Deger (mg/dL);Degerlendirme;Not';
+    const rows = records.map(r => [
+      r.date, r.time, r.period, r.meal, r.value,
+      evaluateGlucose(r.value, r.meal).text,
+      `"${(r.note || '').replace(/"/g, '""')}"`
+    ].join(';'));
+    downloadBlob('﻿' + [header, ...rows].join('
+'), 'text/csv;charset=utf-8;', `kan_sekeri_trt_${getTRTParts().year}-${getTRTParts().month}-${getTRTParts().day}.csv`);
+  }
+
+  function importSpreadsheet(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      let imported = 0;
+
+      if (text.includes('<tr')) {
+        const doc = new DOMParser().parseFromString(text, 'text/html');
+        const trs = Array.from(doc.querySelectorAll('tbody tr'));
+        for (const tr of trs) {
+          const cols = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+          if (cols.length >= 5) {
+            const val = parseInt(cols[4], 10);
+            if (cols[0] && cols[1] && !isNaN(val)) {
+              records.push({
+                id: Date.now() + Math.random(),
+                date: cols[0],
+                time: cols[1].slice(0, 5),
+                period: cols[2] === 'Akşam' ? 'Akşam' : 'Sabah',
+                meal: cols[3] === 'Tokluk' ? 'Tokluk' : 'Açlık',
+                value: val,
+                note: cols[6] || ''
+              });
+              imported++;
+            }
+          }
+        }
+      } else {
+        const lines = text.split(/
+?
+/).filter(Boolean);
+        for (let i = 1; i < lines.length; i++) {
+          const sep = lines[i].includes(';') ? ';' : ',';
+          const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length >= 5) {
+            const val = parseInt(cols[4], 10);
+            if (cols[0] && cols[1] && !isNaN(val)) {
+              records.push({
+                id: Date.now() + Math.random(),
+                date: cols[0],
+                time: cols[1].slice(0, 5),
+                period: cols[2] === 'Akşam' ? 'Akşam' : 'Sabah',
+                meal: cols[3] === 'Tokluk' ? 'Tokluk' : 'Açlık',
+                value: val,
+                note: cols[6] || ''
+              });
+              imported++;
+            }
+          }
+        }
+      }
+      sortRecords();
+      saveAndRender();
+      alert(`${imported} kayıt içe aktarıldı ve düzenlenebilir tabloya eklendi.`);
+      event.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function extractTurkishNumber(lower) {
+    const cleaned = lower.replace(/(\d)[.,](\d)/g, '$1$2');
+    const tokens = cleaned.split(/[^a-zçğıöşü0-9]+/i).filter(Boolean);
+
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (/^\d{2,3}$/.test(t)) {
+        const prev = (tokens[i - 1] || '').toLowerCase();
+        const next = (tokens[i + 1] || '').toLowerCase();
+        if (prev === 'saat' && /^\d{1,2}$/.test(next)) continue;
+        const n = parseInt(t, 10);
+        if (n >= 20 && n <= 800) return n;
+      }
+    }
 
     let total = 0;
-    let found = false;
-    if (lower.includes('yüz')) {
-      total += 100;
-      found = true;
-      const beforeYuz = lower.split('yüz')[0].trim().split(/\s+/).pop();
-      if (TR_NUMBERS[beforeYuz] && TR_NUMBERS[beforeYuz] >= 2 && TR_NUMBERS[beforeYuz] <= 5) {
-        total = TR_NUMBERS[beforeYuz] * 100;
-      }
-      const afterYuz = lower.split('yüz')[1] || '';
-      for (const [k, v] of Object.entries(TR_NUMBERS)) {
-        if (v < 100 && new RegExp(`\b${k}\b`).test(afterYuz)) total += v;
-      }
-      return total;
-    }
-    const tokens = lower.split(/\s+/);
-    for (const t of tokens) {
-      if (TR_NUMBERS[t] !== undefined && TR_NUMBERS[t] >= 20) {
-        total += TR_NUMBERS[t];
-        found = true;
+    let current = 0;
+    let anyNum = false;
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (t === 'yüz') {
+        anyNum = true;
+        current = (current > 0 ? current : 1) * 100;
+        total += current;
+        current = 0;
+      } else if (TR_NUMBERS[t] !== undefined) {
+        anyNum = true;
+        current += TR_NUMBERS[t];
+      } else if (anyNum && (total + current) >= 20) {
+        break;
       }
     }
-    return found ? total : null;
+    const finalNum = total + current;
+    if (anyNum && finalNum >= 20 && finalNum <= 800) return finalNum;
+    return null;
   }
 
-  function parseSpeech(text) {
+  function parseSpeechAndSave(text) {
     const lower = text.toLocaleLowerCase('tr-TR');
-    setNow(false);
+    const nowP = getTRTParts(new Date());
+    let date = `${nowP.year}-${nowP.month}-${nowP.day}`;
+    let time = `${nowP.hour}:${nowP.minute}`;
 
-    let hasPeriod = false;
-    if (lower.includes('sabah')) { setPeriod('Sabah'); hasPeriod = true; }
-    if (lower.includes('akşam') || lower.includes('aksam') || lower.includes('gece')) { setPeriod('Akşam'); hasPeriod = true; }
-    if (!hasPeriod) {
-      const h = new Date().getHours();
-      setPeriod(h < 15 ? 'Sabah' : 'Akşam');
+    const timeMatch = lower.match(/ ([01]?\d|2[0-3])[:.]?([0-5]\d) /);
+    if (timeMatch && lower.includes('saat')) {
+      time = `${String(timeMatch[1]).padStart(2, '0')}:${timeMatch[2]}`;
     }
 
-    if (lower.includes('açlık') || lower.includes('aclik') || lower.includes('aç')) setMeal('Açlık');
-    if (lower.includes('tokluk') || lower.includes('tok')) setMeal('Tokluk');
+    let period = parseInt(nowP.hour, 10) < 15 ? 'Sabah' : 'Akşam';
+    if (lower.includes('sabah')) period = 'Sabah';
+    if (lower.includes('akşam') || lower.includes('aksam') || lower.includes('gece')) period = 'Akşam';
 
-    const val = extractNumberFromTurkish(lower);
+    let meal = selectedMeal;
+    if (lower.includes('açlık') || lower.includes('aclik') || lower.includes('aç')) meal = 'Açlık';
+    if (lower.includes('tokluk') || lower.includes('tok')) meal = 'Tokluk';
+
+    setPeriod(period);
+    setMeal(meal);
+    document.getElementById('dateInput').value = date;
+    document.getElementById('timeInput').value = time;
+
+    const val = extractTurkishNumber(lower);
     if (val !== null && val >= 20 && val <= 800) {
       document.getElementById('glucoseInput').value = val;
-      addRecord();
-      document.getElementById('voiceStatus').textContent = `Kaydedildi: ${val} mg/dL`;
+      const ok = addRecord(date, time, period, meal, val, `Sesli: ${text}`, true);
+      if (ok) {
+        document.getElementById('voiceStatus').textContent = `Kaydedildi: ${date} ${time} • ${period} ${meal} • ${val} mg/dL`;
+      }
     } else {
-      document.getElementById('voiceStatus').textContent = 'Sayı algılanamadı; değeri kutuya yazıp Kaydet’e basın.';
+      document.getElementById('noteInput').value = text;
+      document.getElementById('voiceStatus').textContent = 'Sayı algılanamadı (20-800 arası söyleyin veya kutuya girip Kaydet’e basın).';
     }
   }
 
-  async function requestMicPermissionFirst() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+  async function grantAllPermissions() {
+    const st = document.getElementById('voiceStatus');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach(t => t.stop());
-      return true;
-    } catch (err) {
-      document.getElementById('voiceStatus').textContent =
-        'Mikrofon izni reddedildi veya engellendi (' + (err.name || err.message) + ').';
-      return false;
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        st.textContent = 'Mikrofon izni onaylandı. Sesli kayda hazırsınız.';
+      }
+      if (navigator.permissions && navigator.permissions.query) {
+        await navigator.permissions.query({ name: 'microphone' }).catch(() => {});
+      }
+    } catch (e) {
+      st.textContent = 'İzin verilmedi: Tarayıcı Ayarları > Site Ayarları > Mikrofon > İzin Ver yapın.';
     }
   }
 
   async function toggleVoice() {
-    const statusEl = document.getElementById('voiceStatus');
-    statusEl.textContent = '';
+    const st = document.getElementById('voiceStatus');
+    st.textContent = '';
 
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-      statusEl.textContent = 'Sesli giriş için HTTPS bağlantısı (GitHub Pages) gereklidir.';
+      st.textContent = 'Mikrofon için HTTPS (GitHub Pages) bağlantısı gereklidir.';
       return;
     }
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      statusEl.textContent = 'Bu tarayıcı Web Speech API desteklemiyor. Android’de Google Chrome kullanın veya klavyedeki 🎙️ tuşunu kullanın.';
+      st.textContent = 'Bu tarayıcı sesli kaydı desteklemiyor. Android’de Google Chrome kullanın.';
       return;
     }
 
-    if (isListening && recognition) {
-      recognition.stop();
-      return;
-    }
+    if (isListening && recognition) { recognition.stop(); return; }
 
-    const allowed = await requestMicPermissionFirst();
-    if (!allowed) return;
+    await grantAllPermissions();
 
     recognition = new SR();
     recognition.lang = 'tr-TR';
@@ -527,41 +730,28 @@
     recognition.maxAlternatives = 1;
 
     const btn = document.getElementById('micBtn');
-    recognition.onstart = () => {
-      isListening = true;
-      btn.className = 'btn-mic listening';
-      btn.textContent = 'Dinleniyor...';
-      statusEl.textContent = 'Konuşun (ör: "Sabah açlık 105")';
-    };
+    recognition.onstart = () => { isListening = true; btn.className = 'btn-mic listening'; btn.textContent = '⏹️ Dinleniyor...'; };
+    let handledResult = false;
     recognition.onresult = (e) => {
-      const text = e.results[e.results.length - 1][0].transcript;
-      document.getElementById('transcript').textContent = 'Algılanan: ' + text;
-      parseSpeech(text);
+      if (handledResult) return;
+      const last = e.results[e.results.length - 1];
+      if (!last || !last[0]) return;
+      const text = last[0].transcript;
+      document.getElementById('transcript').textContent = `Algılanan: "${text}"`;
+      handledResult = true;
+      parseSpeechAndSave(text);
     };
     recognition.onerror = (e) => {
-      const map = {
-        'not-allowed': 'Mikrofon izni verilmedi. Tarayıcı Site Ayarları’ndan Mikrofon’a izin verin.',
-        'service-not-allowed': 'Google konuşma servisi engelli (Android’de Google uygulaması/Speech Services güncel olmalı).',
-        'network': 'Ses tanıma için internet bağlantısı gerekli.',
-        'no-speech': 'Ses duyulmadı, tekrar deneyin.',
-        'audio-capture': 'Mikrofona erişilemedi.'
-      };
-      statusEl.textContent = map[e.error] || ('Ses hatası: ' + e.error);
+      st.textContent = `Ses hatası (${e.error}). Chrome mikrofon iznini kontrol edin.`;
     };
-    recognition.onend = () => {
-      isListening = false;
-      btn.className = 'btn-mic';
-      btn.textContent = '🎙️ Mikrofonla Söyle';
-    };
+    recognition.onend = () => { isListening = false; btn.className = 'btn-mic'; btn.textContent = '🎙️ Mikrofonla Söyle'; };
 
-    try {
-      recognition.start();
-    } catch (err) {
-      statusEl.textContent = 'Dinleme başlatılamadı: ' + err.message;
-    }
+    try { recognition.start(); } catch (err) { st.textContent = 'Başlatılamadı: ' + err.message; }
   }
 
-  setNow(true);
+  updateClock();
+  setInterval(updateClock, 1000);
+  setNowTRT(true);
   render();
 </script>
 </body>
