@@ -47,6 +47,12 @@
       font-size: 0.95rem; background: #fff; color: var(--text);
     }
 
+    .dictation-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-apply {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 0 16px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
     .btn-voice-row {
       width: 100%; background: #0d9488; color: #fff; border: none; border-radius: 10px;
       padding: 12px 14px; font-size: 1rem; font-weight: 700; cursor: pointer;
@@ -134,6 +140,17 @@
     <h2>Yeni Ölçüm Ekle</h2>
 
     <button type="button" class="btn-voice-row" id="micBtn" onclick="toggleVoice()">🎙️ Sesle Kayıt</button>
+
+    <div class="dictation-row">
+      <input
+        type="text"
+        id="dictationInput"
+        placeholder='WebIntoApk için: Klavyedeki 🎙️ ile söyleyin (örn: "Dün akşam tokluk 142")'
+        onkeydown="if(event.key==='Enter'){submitDictation();}"
+      />
+      <button type="button" class="btn-apply" onclick="submitDictation()">Kaydet</button>
+    </div>
+
     <div class="voice-hint">
       Örnek: <em>"Sabah açlık 105"</em> • <em>"Dün akşam tokluk 142"</em> • <em>"25 Aralık saat 08:30 açlık 98"</em>
     </div>
@@ -186,7 +203,7 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'kan_sekeri_kayitlari_v7';
+  const STORAGE_KEY = 'kan_sekeri_kayitlari_v8';
   let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let editingId = null;
   let recognition = null;
@@ -201,14 +218,8 @@
   };
 
   function pad2(n) { return String(n).padStart(2, '0'); }
-
-  function formatDate(d) {
-    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-  }
-
-  function formatTime(d) {
-    return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-  }
+  function formatDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+  function formatTime(d) { return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
 
   function getNowDateTime() {
     const now = new Date();
@@ -233,14 +244,7 @@
 
   function addRecord({ date, time, period, meal, value }) {
     if (Number.isNaN(value) || value < 20 || value > 800) return false;
-    records.push({
-      id: Date.now() + Math.floor(Math.random() * 1000),
-      date,
-      time,
-      period,
-      meal,
-      value
-    });
+    records.push({ id: Date.now() + Math.floor(Math.random() * 1000), date, time, period, meal, value });
     sortRecords();
     saveAndRender();
     return true;
@@ -281,11 +285,8 @@
 
   function escapeHtml(str) {
     return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function render() {
@@ -422,11 +423,9 @@
 
   function exportPDF() { window.print(); }
 
-  function extractTimeFromSpeech(lower, fallbackHour) {
+  function extractTimeFromSpeech(lower) {
     const colonMatch = lower.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
-    if (colonMatch) {
-      return { time: `${pad2(parseInt(colonMatch[1], 10))}:${colonMatch[2]}`, hour: parseInt(colonMatch[1], 10) };
-    }
+    if (colonMatch) return { time: `${pad2(parseInt(colonMatch[1], 10))}:${colonMatch[2]}`, hour: parseInt(colonMatch[1], 10) };
 
     const saatMatch = lower.match(/\bsaat\s+([01]?\d|2[0-3])(?:\s+([0-5]\d))?\b/);
     if (saatMatch) {
@@ -434,7 +433,6 @@
       const m = saatMatch[2] ? parseInt(saatMatch[2], 10) : 0;
       return { time: `${pad2(h)}:${pad2(m)}`, hour: h };
     }
-
     return null;
   }
 
@@ -450,21 +448,17 @@
       const month = parseInt(fullDateMatch[2], 10);
       let year = fullDateMatch[3] ? parseInt(fullDateMatch[3], 10) : d.getFullYear();
       if (year < 100) year += 2000;
-      if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
-        return `${year}-${pad2(month)}-${pad2(day)}`;
-      }
+      if (day >= 1 && day <= 31 && month >= 1 && month <= 12) return `${year}-${pad2(month)}-${pad2(day)}`;
     }
 
     for (const [monthName, monthNum] of Object.entries(TR_MONTHS)) {
-      const re = new RegExp(`\\b(\\d{1,2})\\s+${monthName}(?:\\s+(\\d{4}))?\\b`);
-      const m = lower.match(re);
+      const m = lower.match(new RegExp(`\\b(\\d{1,2})\\s+${monthName}(?:\\s+(\\d{4}))?\\b`));
       if (m) {
         const day = parseInt(m[1], 10);
         const year = m[2] ? parseInt(m[2], 10) : d.getFullYear();
         if (day >= 1 && day <= 31) return `${year}-${pad2(monthNum)}-${pad2(day)}`;
       }
     }
-
     return null;
   }
 
@@ -478,8 +472,7 @@
     if (digitMatch) return parseInt(digitMatch[1], 10);
 
     const tokens = cleaned.replace(/[.,!?]/g, ' ').split(/\s+/).filter(Boolean);
-    let total = 0;
-    let seen = false;
+    let total = 0, seen = false;
 
     for (let i = 0; i < tokens.length; i++) {
       const t = tokens[i];
@@ -489,13 +482,8 @@
         if (prev && prev >= 2 && prev <= 8) total -= prev;
         total += mult * 100;
         seen = true;
-      } else if (TR_TENS[t] !== undefined) {
-        total += TR_TENS[t];
-        seen = true;
-      } else if (TR_ONES[t] !== undefined) {
-        total += TR_ONES[t];
-        seen = true;
-      }
+      } else if (TR_TENS[t] !== undefined) { total += TR_TENS[t]; seen = true; }
+      else if (TR_ONES[t] !== undefined) { total += TR_ONES[t]; seen = true; }
     }
     return seen ? total : null;
   }
@@ -506,7 +494,7 @@
     const fallback = getNowDateTime();
 
     const parsedDate = extractDateFromSpeech(lower, now) || fallback.date;
-    const parsedTimeObj = extractTimeFromSpeech(lower, fallback.hour);
+    const parsedTimeObj = extractTimeFromSpeech(lower);
     const time = parsedTimeObj ? parsedTimeObj.time : fallback.time;
     const effectiveHour = parsedTimeObj ? parsedTimeObj.hour : fallback.hour;
 
@@ -527,6 +515,14 @@
     }
   }
 
+  function submitDictation() {
+    const el = document.getElementById('dictationInput');
+    const text = (el.value || '').trim();
+    if (!text) return;
+    parseSpeech(text);
+    el.value = '';
+  }
+
   async function requestMicPermissionFirst() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
     try {
@@ -535,7 +531,7 @@
       return true;
     } catch (err) {
       document.getElementById('voiceStatus').textContent =
-        'Mikrofon izni reddedildi (' + (err.name || err.message) + ').';
+        'Mikrofon izni reddedildi (' + (err.name || err.message) + '). Klavye 🎙️ kutusunu kullanabilirsiniz.';
       return false;
     }
   }
@@ -545,18 +541,17 @@
     statusEl.textContent = '';
 
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-      statusEl.textContent = 'Sesli kayıt için HTTPS gereklidir.';
+      statusEl.textContent = 'WebView’de mikrofon butonu çalışmayabilir; alttaki klavye 🎙️ kutusunu kullanın.';
       return;
     }
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      statusEl.textContent = 'Bu tarayıcı sesli kaydı desteklemiyor.';
+      statusEl.textContent = 'Bu WebView ses API’si sunmuyor; alttaki klavye 🎙️ kutusunu kullanın.';
       return;
     }
 
     if (isListening && recognition) { recognition.stop(); return; }
-
     const allowed = await requestMicPermissionFirst();
     if (!allowed) return;
 
@@ -570,21 +565,11 @@
       isListening = true;
       btn.className = 'btn-voice-row listening';
       btn.textContent = 'Dinleniyor...';
-      statusEl.textContent = 'Örn: "Dün akşam tokluk 142" veya "Sabah açlık 105"';
+      statusEl.textContent = 'Örn: "Dün akşam tokluk 142"';
     };
-    recognition.onresult = (e) => {
-      const text = e.results[e.results.length - 1][0].transcript;
-      parseSpeech(text);
-    };
+    recognition.onresult = (e) => parseSpeech(e.results[e.results.length - 1][0].transcript);
     recognition.onerror = (e) => {
-      const map = {
-        'not-allowed': 'Mikrofon izni verilmedi.',
-        'service-not-allowed': 'Konuşma servisi engelli.',
-        'network': 'İnternet bağlantısı gerekli.',
-        'no-speech': 'Ses duyulmadı.',
-        'audio-capture': 'Mikrofona erişilemedi.'
-      };
-      statusEl.textContent = map[e.error] || ('Ses hatası: ' + e.error);
+      statusEl.textContent = 'Ses hatası (' + e.error + '). Alttaki klavye 🎙️ kutusunu kullanabilirsiniz.';
     };
     recognition.onend = () => {
       isListening = false;
