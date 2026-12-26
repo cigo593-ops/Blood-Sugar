@@ -564,4 +564,29 @@
     };
     recognition.onresult = (e) => {
       const text = e.results[e.results.length - 1][0].transcript;
-      parseSpeech(text
+      parseSpeech(text);
+    };
+    recognition.onerror = (e) => {
+      const map = {
+        'not-allowed': 'Mikrofon izni verilmedi.',
+        'service-not-allowed': 'Konuşma servisi engelli.',
+        'network': 'İnternet bağlantısı gerekli.',
+        'no-speech': 'Ses duyulmadı.',
+        'audio-capture': 'Mikrofona erişilemedi.'
+      };
+      statusEl.textContent = map[e.error] || ('Ses hatası: ' + e.error);
+    };
+    recognition.onend = () => {
+      isListening = false;
+      btn.className = 'btn-voice-row';
+      btn.textContent = '🎙️ Sesle Kayıt';
+    };
+
+    try { recognition.start(); } catch (err) { statusEl.textContent = 'Başlatılamadı: ' + err.message; }
+  }
+
+  setPeriod(new Date().getHours() < 15 ? 'Sabah' : 'Akşam');
+  render();
+</script>
+</body>
+</html>
