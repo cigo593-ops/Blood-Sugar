@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -40,37 +41,30 @@
       padding: 16px; margin-bottom: 16px;
     }
     .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--text); }
+    @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
 
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
-
-    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       font-size: 0.95rem; background: #fff; color: var(--text);
     }
 
-    .seg-group { display: flex; gap: 8px; }
-    .seg-btn {
-      flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 10px;
-      background: #f8fafc; font-weight: 600; cursor: pointer; text-align: center;
+    .dictation-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-apply {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 0 16px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .btn-voice-row {
       width: 100%; background: #0d9488; color: #fff; border: none; border-radius: 10px;
-      padding: 10px 14px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      padding: 12px 14px; font-size: 1rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;
     }
     .btn-voice-row.listening { background: var(--danger); animation: pulse 1.2s infinite; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 70% { box-shadow: 0 0 0 10px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
-    .voice-feedback { font-size: 0.78rem; color: var(--primary-dark); margin-top: 5px; min-height: 16px; font-weight: 600; }
+    .voice-hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .voice-feedback { font-size: 0.82rem; color: var(--primary-dark); margin-top: 6px; min-height: 18px; font-weight: 600; }
 
     .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-    .btn-save {
-      flex: 2; min-width: 180px; background: var(--primary); color: #fff; border: none; padding: 12px;
-      border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
-    }
     .btn-export-xls {
       flex: 1; min-width: 130px; background: #166534; color: #fff; border: none; padding: 12px;
       border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
@@ -120,7 +114,7 @@
 <div class="container">
   <header>
     <h1>🩸 Kan Şekeri Takip Çizelgesi</h1>
-    <p>Sabah &amp; Akşam • Açlık &amp; Tokluk • Sesle Kayıt • Excel &amp; PDF İndir</p>
+    <p>Sabah &amp; Akşam • Açlık &amp; Tokluk • Sesle Tarih/Saat &amp; Kayıt • Excel &amp; PDF İndir</p>
   </header>
 
   <div class="print-title">
@@ -146,37 +140,24 @@
   <div class="card no-print">
     <h2>Yeni Ölçüm Ekle</h2>
 
-    <div class="grid">
-      <div>
-        <label>Sesle Kayıt</label>
-        <button type="button" class="btn-voice-row" id="micBtn" onclick="toggleVoice()">🎙️ Sesle Kayıt</button>
-        <div class="voice-feedback" id="voiceStatus"></div>
-      </div>
+    <button type="button" class="btn-voice-row" id="micBtn" onclick="toggleVoice()">🎙️ Sesle Kayıt</button>
 
-      <div>
-        <label>Günün Zamanı</label>
-        <div class="seg-group">
-          <button type="button" class="seg-btn active" id="btnSabah" onclick="setPeriod('Sabah')">☀️ Sabah</button>
-          <button type="button" class="seg-btn" id="btnAksam" onclick="setPeriod('Akşam')">🌙 Akşam</button>
-        </div>
-      </div>
-
-      <div>
-        <label>Öğün Durumu</label>
-        <div class="seg-group">
-          <button type="button" class="seg-btn active" id="btnAclik" onclick="setMeal('Açlık')">Açlık</button>
-          <button type="button" class="seg-btn" id="btnTokluk" onclick="setMeal('Tokluk')">Tokluk</button>
-        </div>
-      </div>
-
-      <div>
-        <label>Şeker Değeri (mg/dL)</label>
-        <input type="number" id="glucoseInput" placeholder="Örn: 110" min="20" max="800" inputmode="numeric" />
-      </div>
+    <div class="dictation-row">
+      <input
+        type="text"
+        id="dictationInput"
+        placeholder='webinto.app için: Klavyedeki 🎙️ ile söyleyin (örn: "Dün akşam tokluk 142")'
+        onkeydown="if(event.key==='Enter'){submitDictation();}"
+      />
+      <button type="button" class="btn-apply" onclick="submitDictation()">Kaydet</button>
     </div>
 
+    <div class="voice-hint">
+      Örnek: <em>"Sabah açlık 105"</em> • <em>"Dün akşam tokluk 142"</em> • <em>"25 Aralık saat 08:30 açlık 98"</em>
+    </div>
+    <div class="voice-feedback" id="voiceStatus"></div>
+
     <div class="actions">
-      <button type="button" class="btn-save" onclick="addRecord()">✅ Çizelgeye Kaydet</button>
       <button type="button" class="btn-export-xls" onclick="exportExcel()">📊 Excel (.xls) İndir</button>
       <button type="button" class="btn-export-pdf" onclick="exportPDF()">📄 PDF İndir</button>
     </div>
@@ -223,36 +204,28 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'kan_sekeri_kayitlari_v6';
+  const STORAGE_KEY = 'kan_sekeri_kayitlari_v9';
   let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  let selectedPeriod = 'Sabah';
-  let selectedMeal = 'Açlık';
   let editingId = null;
   let recognition = null;
   let isListening = false;
+  let dictationTimer = null;
 
   const TR_ONES = { 'sıfır': 0, 'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4, 'beş': 5, 'altı': 6, 'yedi': 7, 'sekiz': 8, 'dokuz': 9 };
   const TR_TENS = { 'on': 10, 'yirmi': 20, 'otuz': 30, 'kırk': 40, 'elli': 50, 'altmış': 60, 'yetmiş': 70, 'seksen': 80, 'doksan': 90 };
+  const TR_MONTHS = {
+    'ocak': 1, 'şubat': 2, 'subat': 2, 'mart': 3, 'nisan': 4, 'mayıs': 5, 'mayis': 5,
+    'haziran': 6, 'temmuz': 7, 'ağustos': 8, 'agustos': 8, 'eylül': 9, 'eylul': 9,
+    'ekim': 10, 'kasım': 11, 'kasim': 11, 'aralık': 12, 'aralik': 12
+  };
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function formatDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+  function formatTime(d) { return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
 
   function getNowDateTime() {
     const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-    return { date: `${yyyy}-${mm}-${dd}`, time, hour: now.getHours() };
-  }
-
-  function setPeriod(p) {
-    selectedPeriod = p;
-    document.getElementById('btnSabah').classList.toggle('active', p === 'Sabah');
-    document.getElementById('btnAksam').classList.toggle('active', p === 'Akşam');
-  }
-
-  function setMeal(m) {
-    selectedMeal = m;
-    document.getElementById('btnAclik').classList.toggle('active', m === 'Açlık');
-    document.getElementById('btnTokluk').classList.toggle('active', m === 'Tokluk');
+    return { date: formatDate(now), time: formatTime(now), hour: now.getHours() };
   }
 
   function evaluateGlucose(val, meal) {
@@ -271,25 +244,12 @@
     records.sort((a, b) => (`${b.date} ${b.time}`).localeCompare(`${a.date} ${a.time}`));
   }
 
-  function addRecord(customDateTime = null) {
-    const val = parseInt(document.getElementById('glucoseInput').value, 10);
-    if (Number.isNaN(val) || val < 20 || val > 800) {
-      alert('Lütfen geçerli bir şeker değeri (20-800) girin.');
-      return;
-    }
-
-    const now = customDateTime || getNowDateTime();
-    records.push({
-      id: Date.now() + Math.floor(Math.random() * 1000),
-      date: now.date,
-      time: now.time,
-      period: selectedPeriod,
-      meal: selectedMeal,
-      value: val
-    });
+  function addRecord({ date, time, period, meal, value }) {
+    if (Number.isNaN(value) || value < 20 || value > 800) return false;
+    records.push({ id: Date.now() + Math.floor(Math.random() * 1000), date, time, period, meal, value });
     sortRecords();
     saveAndRender();
-    document.getElementById('glucoseInput').value = '';
+    return true;
   }
 
   function startEdit(id) { editingId = id; render(); }
@@ -327,11 +287,8 @@
 
   function escapeHtml(str) {
     return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function render() {
@@ -468,13 +425,56 @@
 
   function exportPDF() { window.print(); }
 
+  function extractTimeFromSpeech(lower) {
+    const colonMatch = lower.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
+    if (colonMatch) return { time: `${pad2(parseInt(colonMatch[1], 10))}:${colonMatch[2]}`, hour: parseInt(colonMatch[1], 10) };
+
+    const saatMatch = lower.match(/\bsaat\s+([01]?\d|2[0-3])(?:\s+([0-5]\d))?\b/);
+    if (saatMatch) {
+      const h = parseInt(saatMatch[1], 10);
+      const m = saatMatch[2] ? parseInt(saatMatch[2], 10) : 0;
+      return { time: `${pad2(h)}:${pad2(m)}`, hour: h };
+    }
+    return null;
+  }
+
+  function extractDateFromSpeech(lower, baseDate) {
+    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+    if (/\bönceki gün\b/.test(lower)) { d.setDate(d.getDate() - 2); return formatDate(d); }
+    if (/\bdün\b/.test(lower)) { d.setDate(d.getDate() - 1); return formatDate(d); }
+    if (/\bbugün\b/.test(lower)) return formatDate(d);
+
+    const fullDateMatch = lower.match(/\b(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?\b/);
+    if (fullDateMatch) {
+      const day = parseInt(fullDateMatch[1], 10);
+      const month = parseInt(fullDateMatch[2], 10);
+      let year = fullDateMatch[3] ? parseInt(fullDateMatch[3], 10) : d.getFullYear();
+      if (year < 100) year += 2000;
+      if (day >= 1 && day <= 31 && month >= 1 && month <= 12) return `${year}-${pad2(month)}-${pad2(day)}`;
+    }
+
+    for (const [monthName, monthNum] of Object.entries(TR_MONTHS)) {
+      const m = lower.match(new RegExp(`\\b(\\d{1,2})\\s+${monthName}(?:\\s+(\\d{4}))?\\b`));
+      if (m) {
+        const day = parseInt(m[1], 10);
+        const year = m[2] ? parseInt(m[2], 10) : d.getFullYear();
+        if (day >= 1 && day <= 31) return `${year}-${pad2(monthNum)}-${pad2(day)}`;
+      }
+    }
+    return null;
+  }
+
   function extractNumberFromTurkish(lower) {
-    const digitMatch = lower.match(/(?:^|\s)(\d{2,3})(?=\s|$|[.,!?])/);
+    const cleaned = lower
+      .replace(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/g, ' ')
+      .replace(/\bsaat\s+([01]?\d|2[0-3])(?:\s+([0-5]\d))?\b/g, ' ')
+      .replace(/\b(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?\b/g, ' ');
+
+    const digitMatch = cleaned.match(/(?:^|\s)(\d{2,3})(?=\s|$|[.,!?])/);
     if (digitMatch) return parseInt(digitMatch[1], 10);
 
-    const tokens = lower.replace(/[.,!?]/g, ' ').split(/\s+/).filter(Boolean);
-    let total = 0;
-    let seen = false;
+    const tokens = cleaned.replace(/[.,!?]/g, ' ').split(/\s+/).filter(Boolean);
+    let total = 0, seen = false;
 
     for (let i = 0; i < tokens.length; i++) {
       const t = tokens[i];
@@ -484,38 +484,57 @@
         if (prev && prev >= 2 && prev <= 8) total -= prev;
         total += mult * 100;
         seen = true;
-      } else if (TR_TENS[t] !== undefined) {
-        total += TR_TENS[t];
-        seen = true;
-      } else if (TR_ONES[t] !== undefined) {
-        total += TR_ONES[t];
-        seen = true;
-      }
+      } else if (TR_TENS[t] !== undefined) { total += TR_TENS[t]; seen = true; }
+      else if (TR_ONES[t] !== undefined) { total += TR_ONES[t]; seen = true; }
     }
     return seen ? total : null;
   }
 
   function parseSpeech(text) {
     const lower = text.toLocaleLowerCase('tr-TR');
-    const now = getNowDateTime();
+    const now = new Date();
+    const fallback = getNowDateTime();
 
-    let hasPeriod = false;
-    if (lower.includes('sabah')) { setPeriod('Sabah'); hasPeriod = true; }
-    if (lower.includes('akşam') || lower.includes('aksam') || lower.includes('gece')) { setPeriod('Akşam'); hasPeriod = true; }
-    if (!hasPeriod) setPeriod(now.hour < 15 ? 'Sabah' : 'Akşam');
+    const parsedDate = extractDateFromSpeech(lower, now) || fallback.date;
+    const parsedTimeObj = extractTimeFromSpeech(lower);
+    const time = parsedTimeObj ? parsedTimeObj.time : fallback.time;
+    const effectiveHour = parsedTimeObj ? parsedTimeObj.hour : fallback.hour;
 
-    if (lower.includes('açlık') || lower.includes('aclik') || /\baç\b/.test(lower)) setMeal('Açlık');
-    if (lower.includes('tokluk') || /\btok\b/.test(lower)) setMeal('Tokluk');
+    let period = effectiveHour < 15 ? 'Sabah' : 'Akşam';
+    if (lower.includes('sabah')) period = 'Sabah';
+    if (lower.includes('akşam') || lower.includes('aksam') || lower.includes('gece')) period = 'Akşam';
+
+    let meal = 'Açlık';
+    if (lower.includes('tokluk') || /\btok\b/.test(lower)) meal = 'Tokluk';
+    if (lower.includes('açlık') || lower.includes('aclik') || /\baç\b/.test(lower)) meal = 'Açlık';
 
     const val = extractNumberFromTurkish(lower);
-    if (val !== null && val >= 20 && val <= 800) {
-      document.getElementById('glucoseInput').value = val;
-      addRecord(now);
-      document.getElementById('voiceStatus').textContent = `"${text}" → Kaydedildi (${val} mg/dL)`;
+    if (val !== null && addRecord({ date: parsedDate, time, period, meal, value: val })) {
+      document.getElementById('voiceStatus').textContent =
+        `"${text}" → ${parsedDate} ${time} • ${period} ${meal} ${val} mg/dL kaydedildi.`;
     } else {
-      document.getElementById('voiceStatus').textContent = `"${text}" — Sayı algılanamadı.`;
+      document.getElementById('voiceStatus').textContent = `"${text}" — Sayı (20-800) algılanamadı.`;
     }
   }
+
+  function submitDictation() {
+    const el = document.getElementById('dictationInput');
+    const text = (el.value || '').trim();
+    if (!text) return;
+    parseSpeech(text);
+    el.value = '';
+  }
+
+  document.getElementById('dictationInput')?.addEventListener('input', (e) => {
+    clearTimeout(dictationTimer);
+    const val = e.target.value.trim();
+    if (!val) return;
+    dictationTimer = setTimeout(() => {
+      if (/\b\d{2,3}\b/.test(val) || /\b(yüz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan)\b/i.test(val)) {
+        submitDictation();
+      }
+    }, 900);
+  });
 
   async function requestMicPermissionFirst() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
@@ -525,7 +544,7 @@
       return true;
     } catch (err) {
       document.getElementById('voiceStatus').textContent =
-        'Mikrofon izni reddedildi (' + (err.name || err.message) + ').';
+        'Mikrofon izni reddedildi (' + (err.name || err.message) + '). Klavye 🎙️ kutusunu kullanabilirsiniz.';
       return false;
     }
   }
@@ -535,18 +554,17 @@
     statusEl.textContent = '';
 
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-      statusEl.textContent = 'Sesli kayıt için HTTPS gereklidir.';
+      statusEl.textContent = 'WebView’de mikrofon butonu çalışmayabilir; alttaki klavye 🎙️ kutusunu kullanın.';
       return;
     }
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      statusEl.textContent = 'Bu tarayıcı sesli kaydı desteklemiyor.';
+      statusEl.textContent = 'Bu WebView ses API’si sunmuyor; alttaki klavye 🎙️ kutusunu kullanın.';
       return;
     }
 
     if (isListening && recognition) { recognition.stop(); return; }
-
     const allowed = await requestMicPermissionFirst();
     if (!allowed) return;
 
@@ -560,21 +578,11 @@
       isListening = true;
       btn.className = 'btn-voice-row listening';
       btn.textContent = 'Dinleniyor...';
-      statusEl.textContent = 'Örn: "Sabah açlık 105"';
+      statusEl.textContent = 'Örn: "Dün akşam tokluk 142"';
     };
-    recognition.onresult = (e) => {
-      const text = e.results[e.results.length - 1][0].transcript;
-      parseSpeech(text);
-    };
+    recognition.onresult = (e) => parseSpeech(e.results[e.results.length - 1][0].transcript);
     recognition.onerror = (e) => {
-      const map = {
-        'not-allowed': 'Mikrofon izni verilmedi.',
-        'service-not-allowed': 'Konuşma servisi engelli.',
-        'network': 'İnternet bağlantısı gerekli.',
-        'no-speech': 'Ses duyulmadı.',
-        'audio-capture': 'Mikrofona erişilemedi.'
-      };
-      statusEl.textContent = map[e.error] || ('Ses hatası: ' + e.error);
+      statusEl.textContent = 'Ses hatası (' + e.error + '). Alttaki klavye 🎙️ kutusunu kullanabilirsiniz.';
     };
     recognition.onend = () => {
       isListening = false;
@@ -585,8 +593,8 @@
     try { recognition.start(); } catch (err) { statusEl.textContent = 'Başlatılamadı: ' + err.message; }
   }
 
-  setPeriod(new Date().getHours() < 15 ? 'Sabah' : 'Akşam');
   render();
 </script>
 </body>
 </html>
+```
